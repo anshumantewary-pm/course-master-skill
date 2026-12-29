@@ -327,12 +327,15 @@ h4, .body h1, .body h2, .body h3 { font-size: 11pt; margin: 8pt 0 3pt; color: in
 blockquote { border-inline-start: 2pt solid #B4BACA; padding-inline-start: 9pt; color: #3A4156; break-inside: avoid; }
 blockquote p:last-child { margin: 0; }
 blockquote.rule { display: flex; gap: 8pt; align-items: baseline; border: 1pt solid var(--c, var(--accent)); border-radius: 5pt;
-  background: #F6F7FB; background: color-mix(in srgb, var(--c, var(--accent)) 6%%, white); padding: 5pt 9pt; margin: 9pt 0; color: #1D2233; font-weight: 600; break-before: avoid; }
+  background: #F6F7FB; background: color-mix(in srgb, var(--c, var(--accent)) 6%%, white); padding: 5pt 9pt; margin: 9pt 0; color: #1D2233; font-weight: 600; }
 .rule .label { color: var(--c, var(--accent)); flex: none; }
 .rule .cite { font-weight: 400; }
 
 table { width: 100%%; border-collapse: collapse; font-size: 9.6pt; line-height: 1.42; }
 thead { display: table-header-group; }
+table:not(:has(tbody tr:nth-child(9))) { break-inside: avoid; }
+.body table:has(tbody tr:first-child td:last-child:empty) td:last-child { width: 50%%; }
+.body td:last-child:empty { height: 30pt; }
 tr { break-inside: avoid; }
 th, td { border: .6pt solid #C3C8D6; padding: 4pt 6pt; text-align: start; vertical-align: top; overflow-wrap: break-word; }
 th { background: #EEF0F6; font-weight: 700; }

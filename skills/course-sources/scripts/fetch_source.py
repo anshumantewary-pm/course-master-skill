@@ -50,6 +50,7 @@ truststore.inject_into_ssl()  # use the computer's own certificate store
 
 UA = "course-master-skill/1.0 (personal study tool)"
 MAX_BYTES = 80 * 1024 * 1024
+MAX_SECONDS = 90  # for one download, so that a slow site cannot hold up the rest
 MIN_WORDS, THIN_WORDS, LONG_WORDS = 50, 200, 40000
 TEXT_FILES = {".txt", ".md", ".markdown"}
 CAPTION_FILES = {".vtt", ".srt"}
@@ -59,7 +60,7 @@ HOSTS = {
     "see.stanford.edu": ("Stanford Engineering Everywhere", "CC BY-NC-SA 4.0"),
     "oyc.yale.edu": ("Open Yale Courses", ""),
     "openstax.org": ("OpenStax", ""),
-    "nptel.ac.in": ("NPTEL", ""),
+    "nptel.ac.in": ("NPTEL", "CC BY-NC-SA"),
     "plato.stanford.edu": ("Stanford Encyclopedia of Philosophy", ""),
     "pages.stern.nyu.edu": ("NYU Stern", ""),
     "knowledge.wharton.upenn.edu": ("Knowledge at Wharton", ""),
@@ -92,11 +93,13 @@ _robots, _last = {}, {}
 def robots_for(host):
     if host not in _robots:
         try:
-            r = SESSION.get(host + "/robots.txt", timeout=20)
+            r = SESSION.get(host + "/robots.txt", timeout=(10, 15))
             # A missing robots.txt means no rules; a server error means "do not crawl for now" (RFC 9309).
             text = r.text if r.ok else "" if r.status_code < 500 else "User-agent: *\nDisallow: /"
             if "<html" in text[:500].lower():
                 text = ""
+        except requests.Timeout:
+            raise Failed("the site did not answer")
         except requests.RequestException:
             text = ""  # the page request itself will report the connection problem
         _robots[host] = Protego.parse(text)
@@ -128,7 +131,7 @@ def download(url):
         check_robots(url)
         for attempt in (1, 2):
             try:
-                r = SESSION.get(url, timeout=(20, 60), stream=True, allow_redirects=False)
+                r = SESSION.get(url, timeout=(10, 25), stream=True, allow_redirects=False)
                 break
             except requests.exceptions.SSLError:
                 raise Failed("has a security certificate problem, so it was not opened")
@@ -149,10 +152,12 @@ def download(url):
         raise Failed(HTTP_REASONS.get(r.status_code, f"returned an error ({r.status_code})"))
     if re.search(r"/(login|signin|sign-in|sso|cas)(/|$|\?)", url, re.I):
         raise Failed("leads to a login page")
-    body = bytearray()
+    body, started = bytearray(), time.monotonic()
     try:
-        for chunk in r.iter_content(65536):
+        for chunk in r.iter_content(8192):
             body += chunk
+            if time.monotonic() - started > MAX_SECONDS:
+                raise Failed(f"was still downloading after {MAX_SECONDS} seconds; download it in a browser and give me the file")
             if len(body) > MAX_BYTES:
                 raise Failed(f"is larger than {MAX_BYTES // 2**20} MB")
     except requests.RequestException:
@@ -264,6 +269,12 @@ def page_licence(tree):
 
 
 # ---------- readers: each returns a dict with text, title, author, publisher, licence, type, url ----------
+
+def looks_misread(text):
+    """True when many words have stray marks inside them, the usual sign of a badly scanned original."""
+    text = re.sub(r"\S*(?:://|www\.|@)\S*", " ", text)
+    return len(re.findall(r"[a-z][_~^|\\•■·.,;:][a-z]", text)) > max(10, count_words(text) * 0.003)
+
 
 def read_pdf(data, url="", pages=None):
     try:
@@ -523,8 +534,8 @@ def read_youtube(vid, langs):
     if not licence and re.search(r"creative commons by-nc-sa", about, re.I):
         licence = "CC BY-NC-SA"
     kind = "automatic captions" if chosen.is_generated else "captions by a person"
-    return {"text": with_markers(cues), "title": info.get("title") or f"YouTube video {vid}", "publisher": "YouTube",
-            "author": info.get("channel") or "", "licence": licence, "type": "youtube", "url": url,
+    return {"text": with_markers(cues), "title": info.get("title") or f"YouTube video {vid}", "author": "",
+            "publisher": f"{info['channel']} (YouTube)" if info.get("channel") else "YouTube", "licence": licence, "type": "youtube", "url": url,
             "note": f"{kind}, language {chosen.language_code}, length {stamp(info.get('duration') or cues[-1][0] if cues else 0)}"}
 
 
@@ -553,7 +564,7 @@ def list_videos(url, limit):
 
 # ---------- links ----------
 
-def list_links(url):
+def list_links(url, only=""):
     """Print what a course page leads to: documents, transcripts, videos, sub-pages."""
     book = re.match(r"https://openstax\.org/(?:details/)?books/([^/?#]+)", url)
     in_chapter = re.search(r"openstax\.org/books/[^/]+/pages/(\d+)-", url)
@@ -615,6 +626,19 @@ def list_links(url):
     if in_chapter:  # asked about one chapter, so leave out the rest of the book
         groups["Sub-pages"] = {k: v for k, v in groups["Sub-pages"].items() if k.startswith(f"{folder}{in_chapter[1]}-")}
         say(f"Chapter {in_chapter[1]} only; use the book's details page to list every chapter")
+    # OCW links each file twice, directly and through a page about it. Keep the direct link and the readable name.
+    direct = {re.sub(r"^[0-9a-f]{32}_", "", unquote(urlparse(k).path).lower().split("/")[-1]).replace(".", "_"): k for k in groups["PDFs"]}
+    for link in list(groups["Sub-pages"]):
+        pdf = direct.get(urlparse(link).path.lower().rstrip("/").split("/")[-1].replace("-", "_") + "_pdf") \
+            or direct.get(urlparse(link).path.lower().rstrip("/").split("/")[-1].replace("-", "_"))
+        if pdf:
+            groups["PDFs"][pdf] = groups["PDFs"][pdf] or groups["Sub-pages"][link]
+            del groups["Sub-pages"][link]
+    if only:
+        for name in groups:
+            groups[name] = {k: v for k, v in groups[name].items() if only.lower() in f"{k} {v}".lower()}
+        if not any(groups.values()):
+            raise Failed(f"nothing on this page matches '{only}'")
     if not any(groups.values()):
         raise Failed("no course files, videos or sub-pages found on this page (it may build its list with JavaScript)")
     for name, items in groups.items():
@@ -782,6 +806,7 @@ def main():
     ap.add_argument("--pages", type=page_range, help="PDF pages to keep, e.g. 10-45")
     ap.add_argument("--allow-short", action="store_true", help=f"save even if under {MIN_WORDS} words")
     ap.add_argument("--links", action="store_true", help="list PDFs, transcripts, videos and sub-pages; saves nothing")
+    ap.add_argument("--match", default="", help="with --links, show only entries containing this text")
     ap.add_argument("--list", action="store_true", help="list the videos of a YouTube playlist or channel; saves nothing")
     ap.add_argument("--max", type=int, default=100, help="most videos to show with --list (default 100)")
     a = ap.parse_intermixed_args()
@@ -798,7 +823,7 @@ def main():
                 list_videos(item, a.max)
                 continue
             if a.links:
-                list_links(item)
+                list_links(item, a.match)
                 continue
             say(f"fetching {item}")
             doc = {"title": "", "author": "", "publisher": "", "licence": "", "type": "web", "origin": "", **read_any(item, a)}
@@ -807,6 +832,8 @@ def main():
             n = count_words(doc["text"])
             if n < MIN_WORDS and not a.allow_short:
                 raise Failed(f"only {n} words of text came out, so it was not saved (--allow-short saves it anyway)")
+            if doc["type"] in ("web", "pdf") and looks_misread(doc["text"]):
+                warn("many words look misread, as in a poor scan; check wording and numbers against the original")
             if n < THIN_WORDS:
                 warn(f"only {n} words came out; read the file to check nothing is missing")
             if n > LONG_WORDS:

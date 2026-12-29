@@ -27,6 +27,7 @@ citations, and the checker only warns about that.
        uv run scripts/check_course.py <course-folder>
 
    Without `uv`, use `python scripts/check_course.py <course-folder>`.
+   Add `--citations` to print each video citation beside the transcript at that moment.
    It lists the levels in each lesson, then errors (must fix) and warnings (use judgement).
 
 2. **Fix the errors** in `course.md`, using the table below, and check again.

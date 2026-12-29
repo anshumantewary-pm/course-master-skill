@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -365,6 +366,8 @@ def check(folder: Path, course: Course, sources: list[dict], source_problems: li
             if not set(options) & set(have):
                 error(lesson.line, f'{name}: missing {" or ".join(options)}; add "### {options[0]}: ..."')
         order = [LEVELS.index(k) for k in have]
+        while order and LEVELS[order[-1]] in ("application", "explain"):     # these may close a lesson
+            order.pop()
         for a, b in zip(order, order[1:]):
             if b < a:
                 warn(lesson.line, f"{name}: levels out of order ({LEVELS[b]} comes after {LEVELS[a]})")
@@ -411,11 +414,34 @@ def show_problems(errors: list, warnings: list):
             print(f"{label}{f' (line {line})' if line else ''}: {message}")
 
 
+def show_citations(folder: Path, course: Course):
+    """Print each timed citation beside the transcript at that moment, so the claim can be checked."""
+    for line in "\n".join([course.preface] + [u.text() for m in course.modules for u in [m] + m.lessons]).splitlines():
+        for sid, stamp in citations(line):
+            if not stamp:
+                continue
+            print(f"\nCLAIM   {line.strip()[:400]}\n{sid} @ {stamp}")
+            file = folder / "sources" / f"{sid}.md"
+            if not file.is_file():
+                print("  no saved text for this source")
+                continue
+            parts = re.split(rf"\[({TIME})\]", file.read_text(encoding="utf-8", errors="replace"))
+            marks = [(seconds(t), text) for t, text in zip(parts[1::2], parts[2::2])]
+            near = [i for i, (t, _) in enumerate(marks) if t <= seconds(stamp)]
+            for t, text in marks[near[-1]:near[-1] + 2] if near else marks[:1]:
+                print(f"  [{t // 60}:{t % 60:02}] {' '.join(text.split())[:900]}")
+
+
 def main():
     utf8_output()
     parser = argparse.ArgumentParser(description="Check course.md before making the PDF.")
     parser.add_argument("course_folder")
-    folder, course, sources, errors, warnings = load(parser.parse_args().course_folder)
+    parser.add_argument("--citations", action="store_true", help="show each timed citation beside the transcript")
+    args = parser.parse_args()
+    folder, course, sources, errors, warnings = load(args.course_folder)
+    if args.citations:
+        show_citations(folder, course)
+        return
 
     print(f"{course.meta.get('title') or '(no title)'}: {len(course.lessons())} lesson{'s' if len(course.lessons()) != 1 else ''}, "
           f"{len(sources)} source{'s' if len(sources) != 1 else ''}\n")
@@ -435,4 +461,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError:         # the reader went away, e.g. output piped into head
+        os._exit(0)

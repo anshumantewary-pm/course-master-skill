@@ -55,7 +55,8 @@ Most lessons need 6 to 9 levels. A tiny idea may need 4; go past 10 only when th
 optional level: *what will the learner be able to do after it that they could not do before?* No clear answer means
 skip it. Also skip a level that would only reword another one, or that the sources cannot support.
 
-Keep the framework's order, since each level leans on earlier ones. Name skipped levels only if the user asks.
+Keep the framework's order, since each level leans on earlier ones. Change it only when a block needs a later one first;
+`application` and `explain` may always come last. Name skipped levels only if the user asks.
 
 ### 4. Set the depth
 

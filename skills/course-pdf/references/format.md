@@ -52,7 +52,19 @@ more`, not `### why: Why`.
 - `### summary: ...`: what to keep.
 - Any other `###` heading is printed as an ordinary heading, without a card.
 
-A module may also hold its own quiz and answers with no lesson, for a final test.
+A module may also hold its own quiz and answers with no lesson, for a final test, or a closing task written with ordinary
+headings. Level blocks such as `### application` belong only inside a lesson.
+
+```markdown
+# Put it together
+### Your plan for the next vendor call
+Fill this in before you pick up the phone.
+
+| Question | Your answer |
+|---|---|
+| What is my walk-away point? | |
+| What can I offer that costs me little? | |
+```
 
 ## Inside a block
 
@@ -60,7 +72,8 @@ A module may also hold its own quiz and answers with no lesson, for a final test
 - **Citations**: `[S1]`, `[S1, S3]`, or `[S2 @ 12:40]` for a moment in a YouTube video. Ids come from
   `sources/sources.json`. Do not write a Sources section; it is made for you.
 - **Flow**: a fenced block marked `flow`, one chain per line, steps joined by `->`. Keep each step to a few words.
-- **Tables**: normal Markdown. Up to 5 columns read well; from 6 the text gets smaller.
+- **Tables**: normal Markdown. Up to 5 columns read well; from 6 the text gets smaller. Leave the last cell of each row
+  empty to get a wide column to write in.
 - Lists, bold, italic, links, code, and `####` for a small heading. `<br>` works inside table cells; other HTML does not.
 - **Pictures**: files in the course folder only.
 - **Maths**: plain text, such as `profit = price - cost`. LaTeX is not drawn.

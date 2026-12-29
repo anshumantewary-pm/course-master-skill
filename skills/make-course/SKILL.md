@@ -32,7 +32,7 @@ Pick a size from the time available:
 | Size | Learner time | Lessons |
 |---|---|---|
 | Single concept | under 45 min | 1 |
-| Short course | 1 to 4 hours | 3 to 6 |
+| Short course | 1 to 4 hours | 3 to 6, in one module |
 | Full course | 5 hours or more | 7 to 12, in modules |
 
 For more than 12 lessons, propose splitting it into parts and build the first.
@@ -64,11 +64,13 @@ If you have subagents and there are more than six lessons, you may give modules 
 the learner profile, its source files and the `concept-mastery` skill, then edit the whole yourself so that terms,
 examples and tone agree.
 
-For a single concept, the lesson's own `application` block is the final task. Otherwise end the course with an application task that uses the lessons together and is close to the learner's stated goal.
+For a single concept, the lesson's own `application` block is the final task. Otherwise end the course with an application task that uses the lessons together and is close to the learner's stated goal. Put it in a last `# Put it together` module as
+ordinary `###` headings, with no `##` lesson; the `course-pdf` format guide shows how.
 
 ## 5. Check the facts
 
-Before building, go through each citation and confirm that the cited file says it. Check numbers, dates, names, formulas
+Before building, go through each citation and confirm that the cited file says it. Run
+`check_course.py <course-folder> --citations` (in `course-pdf`) to see each video citation beside the words spoken then. Check numbers, dates, names, formulas
 and quotes first. Fix or remove whatever fails. Learners cannot spot these errors, so this step matters more than polish.
 
 ## 6. Build and look

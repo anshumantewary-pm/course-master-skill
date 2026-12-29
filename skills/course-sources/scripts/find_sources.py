@@ -33,6 +33,7 @@ truststore.inject_into_ssl()  # use the computer's own certificate store
 UA = "course-master-skill/1.0 (personal study tool)"
 MIT = "https://api.learn.mit.edu/api/v1/learning_resources_search/"
 OPENSTAX = "https://openstax.org/apps/cms/api/v2/pages/"
+MUSIC = re.compile(r"\b(official (music )?(video|audio)|music video|lyrics?|lyrical|remix|dj|feat|ft|mixtape|songs?|full album|trailer)\b", re.I)
 STOP = set("a an and the of for to in on with how what is are your my from by at or basics introduction intro learn course".split())
 # Channels run by universities or established educators; a match lifts a video in the ranking, nothing more.
 ACADEMIC = re.compile(
@@ -129,6 +130,8 @@ def search_youtube(topic, n):
                     continue
                 seen.add(v["id"])
                 channel = v.get("channel") or v.get("uploader") or ""
+                if MUSIC.search(v.get("title") or "") and not MUSIC.search(topic) and not ACADEMIC.search(channel):
+                    continue
                 out.append({
                     "title": v.get("title") or "", "publisher": f"{channel} (YouTube)", "type": "video",
                     "url": f"https://www.youtube.com/watch?v={v['id']}", "licence": "unknown", "cost": "free",
