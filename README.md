@@ -6,9 +6,6 @@ It is a set of four skills for [Claude Code](https://claude.com/claude-code). It
 universities, open courseware, textbooks and videos, or uses links and files you give it. Then it writes a course at your
 level, with sources cited, using a 15-level framework for understanding any concept.
 
-> **Status:** `course-sources`, the skill that finds and downloads material, is in final testing and is not in this repo
-> yet. Until it arrives, give Claude your own notes or files.
-
 ## Install
 
 In Claude Code, type these two lines:
