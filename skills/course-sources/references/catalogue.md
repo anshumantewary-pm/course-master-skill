@@ -114,6 +114,7 @@ lessons need an account.
 | Programming, computer science | CS50, MIT OCW 6.x, Stanford SEE | algs4, NPTEL |
 | AI, machine learning | Stanford CS229 and CS224N, d2l.ai, MIT OCW | NPTEL. For a product such as Claude, its official documentation |
 | Maths, statistics | MIT OCW 18.x, OpenStax, Penn State | math.libretexts.org, Grinstead and Snell |
+| Exams (UPSC, GATE, CAT, NET) | The exam body's own site for the syllabus and past papers, then the academic source for each topic | Coaching sites for question wording only: check their answers against the official key or a textbook, and say so if you could not |
 | Law | law.cornell.edu/wex (US), OpenStax Business Law I Essentials 2e | For India, official Acts; the user may need to download them |
 | School level | NCERT, OpenStax high-school books | Khan Academy: Browser (bot check) |
 

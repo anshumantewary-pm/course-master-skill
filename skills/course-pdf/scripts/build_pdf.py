@@ -60,6 +60,37 @@ LANGUAGES = {"english": "en", "hindi": "hi", "marathi": "mr", "nepali": "ne", "s
              "tamil": "ta", "telugu": "te", "gujarati": "gu", "kannada": "kn", "malayalam": "ml", "punjabi": "pa",
              "urdu": "ur", "arabic": "ar", "hebrew": "he", "persian": "fa", "spanish": "es", "french": "fr",
              "german": "de", "portuguese": "pt", "chinese": "zh", "japanese": "ja", "korean": "ko"}
+# Fixed text in other languages. To add one, copy the "hi" block; anything missing falls back to English.
+WORDS = {"hi": {
+    "What": "क्या", "Why": "क्यों", "How": "कैसे", "Components": "घटक", "Cause": "कारण", "Effect": "प्रभाव",
+    "Example": "उदाहरण", "Daily life": "दैनिक जीवन", "Connection": "संबंध", "Comparison": "तुलना", "Exception": "अपवाद",
+    "Application": "अनुप्रयोग", "Prediction": "पूर्वानुमान", "Critical test": "आलोचनात्मक जाँच", "Explain": "समझाना",
+    "What is it? What is in, and what is not?": "यह क्या है? इसमें क्या आता है और क्या नहीं?",
+    "What problem did it come to solve?": "यह किस समस्या को हल करने आया?",
+    "What goes in? What comes out?": "क्या अंदर जाता है? क्या बाहर आता है?",
+    "What are its parts? How do they relate?": "इसके भाग क्या हैं? वे आपस में कैसे जुड़े हैं?",
+    "Why does Y change when X changes?": "X बदलने पर Y क्यों बदलता है?",
+    "What follows, now and later?": "अभी और आगे क्या असर होगा?",
+    "What are three different examples?": "तीन अलग-अलग उदाहरण क्या हैं?",
+    "Where did I see this today?": "आज मैंने इसे कहाँ देखा?",
+    "Which other ideas does it link to?": "यह किन और विचारों से जुड़ता है?",
+    "What can it be confused with?": "इसे किससे मिलाकर भ्रम हो सकता है?",
+    "Where does the rule fail?": "यह नियम कहाँ लागू नहीं होता?",
+    "How will I use it in a new situation?": "नई स्थिति में मैं इसे कैसे लगाऊँगा/लगाऊँगी?",
+    "If X rises, then what? If X falls?": "X बढ़े तो क्या होगा? घटे तो?",
+    "Always true? Any counter-example?": "क्या यह हमेशा सच है? कोई उल्टा उदाहरण?",
+    "Can I teach it in one minute?": "क्या मैं इसे एक मिनट में समझा सकता/सकती हूँ?",
+    "Recognition": "पहचान", "Structure": "संरचना", "Reality": "वास्तविकता", "Depth": "गहराई",
+    "Higher-order thinking": "उच्च-स्तरीय सोच", "Mastery": "महारत",
+    "Quiz": "अभ्यास प्रश्न", "Summary": "सारांश", "Contents": "विषय-सूची", "Answers": "उत्तर", "Sources": "स्रोत",
+    "Blank worksheet": "खाली अभ्यास पत्र", "Concept": "अवधारणा", "Date": "दिनांक", "For": "किसके लिए", "Goal": "लक्ष्य",
+    "Time": "समय", "Language": "भाषा", "Hindi": "हिन्दी", "Levels in this course": "इस कोर्स के स्तर", "not used": "नहीं",
+    "Answers are at the back": "उत्तर अंत में दिए गए हैं", "Licence": "लाइसेंस", "Licence not stated": "लाइसेंस नहीं बताया गया",
+    "Untitled": "बिना शीर्षक",
+    "strip": "किसी विचार को 15 स्तरों तक सीखा जा सकता है। इस कोर्स में {used} स्तर इस्तेमाल हुए हैं। स्तर के आगे की संख्या बताती है कि वह कितने पाठों में आया है।",
+    "foot": "यह कोर्स {n} स्रोतों के आधार पर लिखा गया है, जिनकी सूची अंत में है। इन स्रोतों के प्रकाशकों ने इस कोर्स की न तो समीक्षा की है, न इसका समर्थन किया है।",
+    "retrieved": "देखा गया: {x}", "used in": "पाठ {x} में प्रयुक्त", "stop": "।",
+    "months": "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर"}}
 SHORT_CARD_WORDS = 110      # cards up to this size are never split over two pages
 MAX_IMAGE_BYTES = 8_000_000
 
@@ -202,11 +233,13 @@ def accent_colour(value: str) -> str:
     return "#" + "".join(f"{v:02X}" for v in rgb)
 
 
-def nice_date(value: str) -> str:
+def nice_date(value: str, months: str = "") -> str:
     try:
         day = dt.date.fromisoformat(value) if value else dt.date.today()
     except ValueError:
         return value
+    if months:
+        return f"{day.day} {months.split()[day.month - 1]} {day.year}"
     return f"{day.day} {day.strftime('%B %Y')}"
 
 
@@ -289,7 +322,7 @@ h4, .body h1, .body h2, .body h3 { font-size: 11pt; margin: 8pt 0 3pt; color: in
 .card.short { break-inside: avoid; }
 .card > h3 { padding: 0; display: flex; align-items: center; gap: 7pt; margin-bottom: 6pt; font-size: 12pt; color: #1D2233; }
 .card > h3 .name { flex: none; color: var(--c); font-weight: 700; }
-.card > h3 .title { font-weight: 600; border-inline-start: .8pt solid #B4BACA; padding-inline-start: 7pt; }
+.card > h3 .title { font-weight: 700; border-inline-start: .8pt solid #B4BACA; padding-inline-start: 7pt; }
 .card > h3 + * > :first-child { break-before: avoid; }
 blockquote { border-inline-start: 2pt solid #B4BACA; padding-inline-start: 9pt; color: #3A4156; break-inside: avoid; }
 blockquote p:last-child { margin: 0; }
@@ -354,16 +387,22 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
     counts = {k: sum(k in l.levels() for l in lessons) for k in cc.LEVELS}
     language = meta.get("language", "").strip()
     lang = LANGUAGES.get(language.split(" ")[0].lower(), language.lower() if re.fullmatch(r"[a-zA-Z]{2}", language) else "en")
+    words = WORDS.get(lang, {})
+
+    def tr(text: str, default: str = "") -> str:
+        return words.get(text, default or text)
+
+    months = words.get("months", "")
 
     # Cover
     facts = [("For", meta.get("audience")), ("Goal", meta.get("goal")), ("Time", meta.get("time")),
-             ("Language", language if lang != "en" else ""), ("Date", nice_date(meta.get("date", "")))]
-    foot = (f"Written from {len(sources)} source{'s' if len(sources) != 1 else ''}, listed at the back. "
-            "The publishers of these sources have not reviewed or endorsed this course.") if sources else ""
+             ("Language", tr(language) if lang != "en" else ""), ("Date", nice_date(meta.get("date", ""), months))]
+    foot = tr("foot", f"Written from {{n}} source{'s' if len(sources) != 1 else ''}, listed at the back. "
+              "The publishers of these sources have not reviewed or endorsed this course.").format(n=len(sources)) if sources else ""
     out.append(f'<section class="cover"><h1{" class=long" if len(title) > 45 else ""}>{escape(title)}</h1>'
                + (f'<p class="sub">{escape(meta["subtitle"])}</p>' if meta.get("subtitle") else "")
                + f'<div class="dots" aria-hidden="true">{"".join(dot(k, counts[k] > 0) for k in cc.LEVELS)}</div><dl>'
-               + "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in facts if v)
+               + "".join(f"<dt>{tr(k)}</dt><dd>{escape(v)}</dd>" for k, v in facts if v)
                + f'</dl><p class="foot">{foot}</p></section>')
 
     # Number lessons and collect the back matter
@@ -376,27 +415,30 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
         return (f'<li class="{css}"><a href="#{anchor}"><span class="n">{number}</span><span class="t">{escape(text)}</span>'
                 f'<span class="p">{pages.get(anchor, "")}</span></a></li>')
 
-    out.append('<section><h1 class="part">Contents</h1><ul class="toc">')
+    single = len(lessons) == 1 and len(course.modules) == 1      # one lesson: the module title only repeats it
+    out.append(f'<section><h1 class="part">{tr("Contents")}</h1><ul class="toc">')
     number = 0
     for m in course.modules:
-        if m.title:
+        if m.title and not single:
             out.append(entry(ids[id(m)], "", m.title, "m").replace('<span class="n"></span>', ""))
         for l in m.lessons:
             number += 1
             out.append(entry(ids[id(l)], number, l.title))
-    back = ([("answers", "Answers")] if answered else []) + ([("sources", "Sources")] if sources else [])
+    back = ([("answers", tr("Answers"))] if answered else []) + ([("sources", tr("Sources"))] if sources else [])
     if meta.get("worksheet", "").lower() in ("true", "yes", "1"):
-        back.append(("worksheet", "Blank worksheet"))
+        back.append(("worksheet", tr("Blank worksheet")))
     out += [entry(a, "", t, "m").replace('<span class="n"></span>', "") for a, t in back]
     out.append("</ul>")
 
     used = sum(c > 0 for c in counts.values())
-    out.append(f'<div class="strip"><h2>Levels in this course</h2><p>Each idea can be learned at up to 15 levels. '
-               f'This course uses {"all 15" if used == 15 else f"{used} of them"}. '
-               'The number beside a level is how many lessons use it.</p><div class="groups">')
+    out.append(f'<div class="strip"><h2>{tr("Levels in this course")}</h2><p>'
+               + tr("strip", "Each idea can be learned at up to 15 levels. "
+                    f'This course uses {"all 15" if used == 15 else "{used} of them"}. '
+                    "The number beside a level is how many lessons use it.").format(used=used)
+               + '</p><div class="groups">')
     for name, a, b in GROUPS:
-        out.append(f"<div><b>{name}</b>" + "".join(
-            f'<div class="lv">{dot(k, counts[k] > 0)}{LEVEL[k][0]}<small>{counts[k] or "not used"}</small></div>'
+        out.append(f"<div><b>{tr(name)}</b>" + "".join(
+            f'<div class="lv">{dot(k, counts[k] > 0)}{tr(LEVEL[k][0])}<small>{counts[k] or tr("not used")}</small></div>'
             for k in cc.LEVELS[a:b]) + "</div>")
     out.append("</div></div></section>")
 
@@ -415,10 +457,10 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
             else:
                 name, colour, mark = EXTRA_NAMES[b.kind], "#3A4156", ""
             if b.kind == "quiz" and unit in answered:
-                body += f'<p class="back"><a href="#ans-{ids[id(unit)]}">Answers are at the back</a></p>'
+                body += f'<p class="back"><a href="#ans-{ids[id(unit)]}">{tr("Answers are at the back")}</a></p>'
             heading = f' <span class="title">{md.renderInline(b.heading)}</span>' if b.heading else ""
             short = " short" if len(b.body.split()) <= SHORT_CARD_WORDS else ""
-            out.append(f'<section class="card{short}" style="--c:{colour}"><h3>{mark}<span class="name">{name}</span>{heading}</h3>'
+            out.append(f'<section class="card{short}" style="--c:{colour}"><h3>{mark}<span class="name">{tr(name)}</span>{heading}</h3>'
                        f'<div class="body">{body}</div></section>')
 
     out.append("<main>")
@@ -426,7 +468,7 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
         out.append(f'<div class="body">{md.render(course.preface)}</div>')
     number = 0
     for m in course.modules:
-        if m.title:
+        if m.title and not single:
             out.append(f'<h1 class="module" id="{ids[id(m)]}">{md.renderInline(m.title)}</h1>')
         if m.intro.strip():
             out.append(f'<div class="body">{md.render(m.intro)}</div>')
@@ -440,10 +482,10 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
     out.append("</main>")
 
     if answered:
-        out.append('<section class="answers"><h1 class="part" id="answers">Answers</h1>')
+        out.append(f'<section class="answers"><h1 class="part" id="answers">{tr("Answers")}</h1>')
         for u in answered:
             label = f"{lessons.index(u) + 1} " if u in lessons else ""
-            out.append(f'<h3 id="ans-{ids[id(u)]}">{label}{md.renderInline(u.title or "Quiz")}</h3>')
+            out.append(f'<h3 id="ans-{ids[id(u)]}">{label}{md.renderInline(u.title or tr("Quiz"))}</h3>')
             for b in u.blocks:
                 if b.kind == "answers":
                     out.append(f'<div class="body">{f"<h4>{md.renderInline(b.heading)}</h4>" if b.heading else ""}{md.render(b.body)}</div>')
@@ -454,25 +496,25 @@ def build_html(folder: Path, course: cc.Course, sources: list[dict], paper: str,
         for n, l in enumerate(lessons, 1):
             for sid in dict.fromkeys(s for s, _ in cc.citations(l.text())):
                 cited_in.setdefault(sid, []).append(n)
-        out.append(f'<section class="sources{"" if answered else " new"}"><h1 class="part" id="sources">Sources</h1>')
+        out.append(f'<section class="sources{"" if answered else " new"}"><h1 class="part" id="sources">{tr("Sources")}</h1>')
         for s in sources:
             url = web_url(s.get("url", ""))
             by = ", ".join(escape(x) for x in dict.fromkeys([s.get("author", ""), s.get("publisher", "")]) if x)
             where = cited_in.get(s["id"], [])
             licence = s.get("licence", "")
-            facts = [f"Licence: {escape(licence)}" if licence and licence.lower() != "unknown" else "Licence not stated",
-                     f"retrieved {nice_date(s['retrieved'])}" if s.get("retrieved") else "",
-                     f"used in lesson{'s' if len(where) > 1 else ''} {', '.join(map(str, where))}" if where else ""]
-            out.append(f'<div class="src" id="src-{s["id"]}"><b>{s["id"]}</b><div><p><strong>{escape(s.get("title") or url or "Untitled")}</strong></p>'
+            facts = [f"{tr('Licence')}: {escape(licence)}" if licence and licence.lower() != "unknown" else tr("Licence not stated"),
+                     tr("retrieved", "retrieved {x}").format(x=nice_date(s["retrieved"], months)) if s.get("retrieved") else "",
+                     tr("used in", f"used in lesson{'s' if len(where) > 1 else ''} {{x}}").format(x=", ".join(map(str, where))) if where else ""]
+            out.append(f'<div class="src" id="src-{s["id"]}"><b>{s["id"]}</b><div><p><strong>{escape(s.get("title") or url or tr("Untitled"))}</strong></p>'
                        + (f"<p>{by}</p>" if by else "")
                        + (f'<p class="meta"><a href="{escape(url)}">{escape(url)}</a></p>' if url else "")
-                       + f'<p class="meta">{". ".join(f[0].upper() + f[1:] for f in facts if f)}.</p></div></div>')
+                       + f'<p class="meta">{(tr("stop", ".") + " ").join(f[0].upper() + f[1:] for f in facts if f)}{tr("stop", ".")}</p></div></div>')
         out.append("</section>")
 
     if back and back[-1][0] == "worksheet":
-        rows = "".join(f'<tr><td style="--c:{c}"><div class="lv">{dot(k)}{n}</div>{q}</td><td></td></tr>' for k, (n, c, q) in LEVEL.items())
-        out.append('<section class="sheet"><h1 class="part" id="worksheet">Blank worksheet</h1>'
-                   '<p class="fill">Concept <span></span> Date <span></span></p>'
+        rows = "".join(f'<tr><td style="--c:{c}"><div class="lv">{dot(k)}{tr(n)}</div>{tr(q)}</td><td></td></tr>' for k, (n, c, q) in LEVEL.items())
+        out.append(f'<section class="sheet"><h1 class="part" id="worksheet">{tr("Blank worksheet")}</h1>'
+                   f'<p class="fill">{tr("Concept")} <span></span> {tr("Date")} <span></span></p>'
                    f"<table>{rows}</table></section>")
 
     footer = title if len(title) <= 80 else title[:79].rstrip() + "…"

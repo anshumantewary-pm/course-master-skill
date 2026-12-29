@@ -22,7 +22,7 @@ You need five things. Take what the user already said, and fill the rest with th
 | Goal: what they want to be able to do afterwards | explain it and use it in a real situation |
 | Current level | beginner |
 | Time they have | about 3 hours |
-| Language | the language they wrote in |
+| Language | the one they name, else the one they wrote in. Hindi means Devanagari, even if they typed in Roman letters; put key exam terms in English in brackets |
 
 Ask only if a wrong guess would waste the course (a topic as wide as "finance", or an exam with a fixed syllabus), and
 then ask everything in one message. Otherwise state your assumptions in a line and go on.
@@ -41,7 +41,7 @@ For more than 12 lessons, propose splitting it into parts and build the first.
 
 Use `course-sources`. If the user gave links or files, those come first; add others only to fill gaps or check claims.
 Look at two or three real syllabuses for the topic before planning, because the order in which good teachers introduce
-ideas is worth borrowing. Then read the fetched text. A plan written from titles alone will not match the material.
+ideas is worth borrowing. For a single concept, skip that step. For an exam, use its official syllabus. Then read the fetched text. A plan written from titles alone will not match the material.
 
 If too little can be fetched to support the course, tell the user before writing. Do not fill the gap from memory and
 present it as sourced.
@@ -64,7 +64,7 @@ If you have subagents and there are more than six lessons, you may give modules 
 the learner profile, its source files and the `concept-mastery` skill, then edit the whole yourself so that terms,
 examples and tone agree.
 
-End the course with an application task that uses the lessons together and is close to the learner's stated goal.
+For a single concept, the lesson's own `application` block is the final task. Otherwise end the course with an application task that uses the lessons together and is close to the learner's stated goal.
 
 ## 5. Check the facts
 

@@ -47,7 +47,7 @@ citations, and the checker only warns about that.
 4. **Look at every page** before handing it over. The script cannot tell whether a page looks right. Read the PDF
    with the Read tool, or turn the pages into images and view those:
 
-       uv run --with pymupdf python -c "import pymupdf,sys; [p.get_pixmap(dpi=80).save(f'{sys.argv[2]}/p{i:02}.png') for i,p in enumerate(pymupdf.open(sys.argv[1]),1)]" course.pdf <temp-folder>
+       uv run --with pymupdf python -c "import pymupdf,sys; [p.get_pixmap(dpi=110).save(f'{sys.argv[2]}/p{i:02}.png') for i,p in enumerate(pymupdf.open(sys.argv[1]),1)]" course.pdf <temp-folder>
 
    Look for: a page that is mostly empty, a table with cramped columns, a flow chain with very long steps, text shown
    as raw Markdown or HTML, boxes instead of letters, and headings that repeat the level name ("What: What is...").
@@ -95,6 +95,10 @@ citations, and the checker only warns about that.
 
 - Any HTML in `course.md` is printed as plain text, and the page cannot load anything from the internet, because the
   text comes from web pages. Pictures must be files inside the course folder: `![A supply curve](images/curve.png)`.
+- `language: Hindi` also turns the fixed text (Contents, level names, Answers) into Hindi. Other languages get the lesson
+  text in their own script but fixed text in English: tell the user. A translation can be added to `WORDS` in
+  `scripts/build_pdf.py`.
+- Copying or searching Hindi text in the PDF can give wrong letters, though the page looks right. Use `course.md` to copy.
 - Hindi and other scripts use the fonts on the computer. On a bare Linux machine install Noto fonts
   (for example `fonts-noto-core`), or letters may print as boxes.
 - The cover says the publishers have not reviewed or endorsed the course. Keep that when sharing it.

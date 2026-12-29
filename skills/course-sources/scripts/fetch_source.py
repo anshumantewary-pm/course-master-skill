@@ -432,7 +432,8 @@ def read_ocw_resource(url, data, a):
     raw = decode(data)
     tree = parse_html(data)
     course = re.match(r"(/courses/[^/]+)/", urlparse(url).path)[1]
-    title = " ".join((tree.findtext(".//title") or "").split("|")[0].split())
+    parts = [" ".join(p.split()) for p in (tree.findtext(".//title") or "").split("|")]
+    title = parts[0] + (f" ({parts[1]})" if len(parts) > 2 else "")  # lecture, then course name
     links = [urljoin(url, h) for h in tree.xpath("//a/@href | //track/@src")]
     links = list(dict.fromkeys(l for l in links if course in l))
     videos = youtube_ids(raw)
@@ -445,7 +446,7 @@ def read_ocw_resource(url, data, a):
                 return {"text": text, "title": title, "type": "youtube" if videos else "web", "url": link}
         if videos:
             say("  this page is a lecture video: saving its YouTube transcript")
-            return {**read_youtube(videos[0], a.lang), "title": title, "licence": ""}  # OCW's own licence applies
+            return {**read_youtube(videos[0], a.lang), "title": title, "author": "", "licence": ""}  # OCW's own licence applies
     pdfs = [l for l in links if l.lower().endswith(".pdf")]
     if len(pdfs) == 1:
         say(f"  this page is a wrapper: fetching the PDF {pdfs[0]}")
@@ -555,6 +556,7 @@ def list_videos(url, limit):
 def list_links(url):
     """Print what a course page leads to: documents, transcripts, videos, sub-pages."""
     book = re.match(r"https://openstax\.org/(?:details/)?books/([^/?#]+)", url)
+    in_chapter = re.search(r"openstax\.org/books/[^/]+/pages/(\d+)-", url)
     if book:  # the book's front page needs JavaScript; its preface carries the full contents list
         url = f"https://openstax.org/books/{book[1]}/pages/preface"
     final, kind, data = download(url)
@@ -610,6 +612,9 @@ def list_links(url):
                 groups["Sub-pages"][folder + slug] = f"Chapter {chapter[1]}: {title}" if chapter and title else title
         for vid in youtube_ids(decode(body)):
             groups["Videos"].setdefault(f"https://www.youtube.com/watch?v={vid}", "embedded on this page")
+    if in_chapter:  # asked about one chapter, so leave out the rest of the book
+        groups["Sub-pages"] = {k: v for k, v in groups["Sub-pages"].items() if k.startswith(f"{folder}{in_chapter[1]}-")}
+        say(f"Chapter {in_chapter[1]} only; use the book's details page to list every chapter")
     if not any(groups.values()):
         raise Failed("no course files, videos or sub-pages found on this page (it may build its list with JavaScript)")
     for name, items in groups.items():
@@ -745,6 +750,8 @@ def read_any(item, a):
             say("  this page is a lecture video: saving its YouTube transcript")
             doc = read_youtube(videos[0], a.lang)
         doc = doc or read_html(data, url)
+        if re.search(r"openstax\.org/books/[^/]+/pages/\d+-introduction", url):
+            warn("this is only a chapter's opening page; run --links on it to list the chapter's sections")
     elif kind.startswith("text/"):
         doc = {"text": decode(data), "type": "web", "url": url}
     else:

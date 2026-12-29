@@ -373,7 +373,7 @@ def check(folder: Path, course: Course, sources: list[dict], source_problems: li
             warn(lesson.line, f"{name}: {k} is used {have.count(k)} times; merge them if they make the same point")
         if len(set(have)) > MAX_LEVELS:
             warn(lesson.line, f"{name}: uses {len(set(have))} levels; keep only the ones that teach something new")
-        words = len(lesson.text().split())
+        words = len(" ".join([lesson.intro] + [b.body for b in lesson.blocks if b.kind not in ("quiz", "answers")]).split())
         if words > MAX_WORDS:
             warn(lesson.line, f"{name}: {words} words is long for one lesson (aim under {MAX_WORDS}); split or trim")
 
@@ -417,7 +417,8 @@ def main():
     parser.add_argument("course_folder")
     folder, course, sources, errors, warnings = load(parser.parse_args().course_folder)
 
-    print(f"{course.meta.get('title') or '(no title)'}: {len(course.lessons())} lessons, {len(sources)} sources\n")
+    print(f"{course.meta.get('title') or '(no title)'}: {len(course.lessons())} lesson{'s' if len(course.lessons()) != 1 else ''}, "
+          f"{len(sources)} source{'s' if len(sources) != 1 else ''}\n")
     for n, lesson in enumerate(course.lessons(), 1):
         have = [f"{LEVELS.index(k) + 1} {k}" for k in lesson.levels()]
         extra = [b.kind for b in lesson.blocks if b.kind in EXTRAS]
