@@ -1,0 +1,7 @@
+{
+  "name": "course-master-skill",
+  "owner": { "name": "Anshuman Tewary" },
+  "plugins": [
+    { "name": "course-master-skill", "source": "./", "description": "Targeted PDF courses from university, open courseware and video sources." }
+  ]
+}
